@@ -34,7 +34,13 @@ Important messages are protected by default. Explicit all-inbox scope can mark e
 
     python -m unittest discover -s tests -v
 
-Seventeen regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, MCP contracts, and source-validated model requests.
+Twenty-two regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, MCP contracts, source-validated model requests, complete evaluation coverage, and Windows CLI output.
+
+For a broader synthetic challenge set:
+
+    python mail_agent.py demo --fixture examples/evaluation.json --run .runs/challenge
+
+The unmodified rule baseline classifies 14/18 messages correctly (77.8%). Errors include password resets, application receipts, order confirmations, and paper newsletters. All 18 mark-read decisions match fixture expectations. evaluation.json lists category errors, per-category counts, and mark-read errors. This is a separately authored synthetic challenge set, not a held-out or real-mail benchmark.
 
 ## Implementation status
 

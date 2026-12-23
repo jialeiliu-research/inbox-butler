@@ -56,11 +56,30 @@ def execute(backend, directory, approval):
     return result
 
 def evaluate(fixture, analysis, mode='rule-baseline'):
+    from .core import CATEGORIES, PROTECTED
     expected = {m['id']:m['expectedCategory'] for m in fixture['messages']}
+    ids = [a['message']['id'] for a in analysis]
+    if not expected or len(expected) != len(fixture['messages']) or len(ids) != len(set(ids)) or set(ids) != set(expected):
+        raise ValueError('Evaluation requires exactly the complete nonempty fixture')
+    if any(category not in CATEGORIES for category in expected.values()):
+        raise ValueError('Invalid expected category')
     correct = sum(a['category']==expected[a['message']['id']] for a in analysis)
     grounded = sum(a['evidence'] in (a['message']['subject']+' '+a['message']['body']+' '+a['message']['snippet']) for a in analysis)
-    from .core import PROTECTED
-    return {'mode':'synthetic '+mode,'messages':len(analysis),
+    result = {'mode':'synthetic '+mode,'messages':len(analysis),
             'classificationAccuracy':correct/len(analysis),'groundedEvidence':grounded/len(analysis),
             'protectedLowValueErrors':sum(a['lowValue'] and (expected[a['message']['id']] in PROTECTED or
                    bool(set(a['message']['labelIds']) & {'IMPORTANT','STARRED'})) for a in analysis)}
+    result['categoryErrors'] = [{'messageId':a['message']['id'],'expected':expected[a['message']['id']],
+                               'actual':a['category']} for a in analysis if a['category'] != expected[a['message']['id']]]
+    result['perCategory'] = {category:{'total':sum(e==category for e in expected.values()),
+                           'correct':sum(expected[a['message']['id']]==category and a['category']==category for a in analysis)}
+                           for category in CATEGORIES if category in expected.values()}
+    truth = {m['id']:m['expectedMarkRead'] for m in fixture['messages'] if 'expectedMarkRead' in m}
+    if truth:
+        if set(truth)!=set(expected) or any(type(v) is not bool for v in truth.values()):
+            raise ValueError('Action expectations must cover every message with booleans')
+        actions = {a['messageId']:a['markRead'] for a in build_plan(analysis)['plan']['actions']}
+        result['markReadErrors'] = [{'messageId':mid,'expected':value,'actual':actions.get(mid,False)}
+                                  for mid,value in truth.items() if value != actions.get(mid,False)]
+        result['markReadAccuracy'] = 1-len(result['markReadErrors'])/len(truth)
+    return result

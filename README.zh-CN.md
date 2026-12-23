@@ -34,7 +34,13 @@ Python 3.10+，离线演示仅使用标准库。在项目目录运行：
 
     python -m unittest discover -s tests -v
 
-17 项回归测试覆盖 OAuth、确认摘要、快照变化、重要邮件保护、混合线程、MCP 接口和模型调用证据校验。
+22 项回归测试覆盖 OAuth、确认摘要、快照变化、重要邮件保护、混合线程、MCP 接口、模型证据校验、评估完整性和 Windows 命令行输出。
+
+运行更广的合成挑战样本：
+
+    python mail_agent.py demo --fixture examples/evaluation.json --run .runs/challenge
+
+未修改的规则基线分类正确 14/18（77.8%），错误涉及密码重置、申请回执、订单确认与论文资讯。18 个标记已读决策全部符合样本预期。evaluation.json 列出具体分类错误、各类别结果和标记已读错误。这是独立编写的合成挑战集，不是保留评估集或真实邮箱基准。
 
 ## 当前实现范围
 

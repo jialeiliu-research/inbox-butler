@@ -1,6 +1,7 @@
 """Unified authentication and reviewed Gmail workflow CLI."""
 import argparse
 import json
+import sys
 from pathlib import Path
 import auth_helper
 from gmail_agent.backend import FixtureBackend, MCPBackend
@@ -8,6 +9,7 @@ from gmail_agent.pipeline import prepare, execute, evaluate, save
 from gmail_agent.model import ModelClassifier
 
 def main():
+    if hasattr(sys.stdout,'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command',required=True)
     auth = sub.add_parser('auth')
@@ -25,7 +27,6 @@ def main():
         if name == 'execute': p.add_argument('--approve',required=True)
     args = parser.parse_args()
     if args.command == 'auth':
-        import sys
         sys.argv = ['auth_helper.py'] + args.arguments
         return auth_helper.main()
     run = Path(args.run)
