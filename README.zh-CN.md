@@ -34,7 +34,7 @@ Python 3.10+，离线演示仅使用标准库。在项目目录运行：
 
     python -m unittest discover -s tests -v
 
-11 项回归测试覆盖 OAuth、确认摘要、快照变化、重要邮件保护、混合线程和 MCP 接口。
+17 项回归测试覆盖 OAuth、确认摘要、快照变化、重要邮件保护、混合线程、MCP 接口和模型调用证据校验。
 
 ## 当前实现范围
 
@@ -43,7 +43,7 @@ Python 3.10+，离线演示仅使用标准库。在项目目录运行：
 | 模拟邮箱完整流程 | 已验证 |
 | OAuth 回调辅助工具 | 委托 Codex 管理登录和凭证 |
 | HTTP MCP 网关接口 | 已通过模拟契约测试；真实 Gmail 尚未联调 |
-| 模型分类 | 支持导入并校验 JSON；默认规则基线，无自动模型调用 |
+| 模型分类 | 支持可选 OpenAI 兼容 API 调用和 JSON 导入；默认规则基线；真实模型效果尚未验证 |
 | 自动退订 | 未实现 |
 
 认证和邮件处理共享 CLI，但不会自动共享凭证。图中成绩来自八封合成样本，不代表真实邮箱准确率或 LLM 收益。
@@ -103,6 +103,23 @@ Python 3.10+，离线演示仅使用标准库。在项目目录运行：
 
 ## 模型输出与评估
 
+如需调用模型，创建私有 model-config.json，显式指定服务端点：
+
+    {
+      "url": "https://your-model.example/v1/chat/completions",
+      "model": "your-model-name",
+      "apiKeyEnv": "MAIL_MODEL_API_KEY",
+      "batchSize": 10
+    }
+
+通过本地凭证管理方式设置对应 API Key 环境变量，然后运行：
+
+    python mail_agent.py demo --model-config model-config.json --run .runs/model-demo
+
+此命令会将模拟邮件原文发送到指定模型服务。如需用于真实邮箱准备，显式同时指定 --model-config 与 --mcp-config；真实邮件原文会发送到该服务。模型调用为可选功能，使用 HTTPS、禁止重定向，按批次和原文长度限制请求，不自动截断或切换到规则分类。响应不完整或证据不符会终止准备。服务需兼容 Chat Completions 的 JSON 输出。
+
+classification.json 记录分类模式、模型、请求次数、耗时及服务返回的 token 用量，不推算费用。模型分类不会取消规则已识别的重要邮件或 IMPORTANT/STARRED 标签的保护。模型入口已通过模拟服务测试，尚未调用真实模型，不宣称准确率提升。
+
 prepare 和 demo 支持通过 --ai-response PATH 导入模型生成的 JSON：
 
     {
@@ -117,7 +134,7 @@ prepare 和 demo 支持通过 --ai-response PATH 导入模型生成的 JSON：
 
     python mail_agent.py evaluate --fixture examples/mailbox.json --run .runs/demo
 
-当前八封模拟邮件的规则基线结果：分类符合预期 8/8，原文证据 8/8，重要邮件误判为低价值的次数为零，两次标记已读操作通过核验。11 项测试通过，覆盖 OAuth 回调、确认摘要篡改、快照变化、重要邮件保护、混合线程、显式收件箱范围、伪造模型证据和模拟 MCP 接口。这些小规模模拟结果不能代表真实邮箱准确率或大模型带来的性能提升。
+当前八封模拟邮件的规则基线结果：分类符合预期 8/8，原文证据 8/8，重要邮件误判为低价值的次数为零，两次标记已读操作通过核验。这些小规模模拟结果不能代表真实邮箱准确率或大模型带来的性能提升。模型运行在 evaluation.json 中单独标记；重要邮件错误指标根据样本预期类别核对。
 
 ## 项目结构
 
@@ -125,6 +142,7 @@ prepare 和 demo 支持通过 --ai-response PATH 导入模型生成的 JSON：
     mail_agent.py           统一命令行入口
     gmail_agent/core.py     分类、证据、简报与计划
     gmail_agent/backend.py 模拟邮箱与 HTTP MCP 后端
+    gmail_agent/model.py   可选模型调用与原文证据校验
     gmail_agent/pipeline.py 确认执行与评估
     examples/mailbox.json  模拟邮件及预期分类
     tests/                 认证与邮件流程回归测试

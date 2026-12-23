@@ -5,6 +5,7 @@ from pathlib import Path
 import auth_helper
 from gmail_agent.backend import FixtureBackend, MCPBackend
 from gmail_agent.pipeline import prepare, execute, evaluate, save
+from gmail_agent.model import ModelClassifier
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -18,7 +19,9 @@ def main():
         if name in ('prepare','execute'): p.add_argument('--mcp-config')
         if name in ('prepare','demo'):
             p.add_argument('--scope',choices=['low-value','all-inbox'],default='low-value')
-            p.add_argument('--ai-response',help='Strict source-grounded model response JSON')
+            source = p.add_mutually_exclusive_group()
+            source.add_argument('--ai-response',help='Strict source-grounded model response JSON')
+            source.add_argument('--model-config',help='OpenAI-compatible endpoint configuration JSON')
         if name == 'execute': p.add_argument('--approve',required=True)
     args = parser.parse_args()
     if args.command == 'auth':
@@ -35,17 +38,21 @@ def main():
     else: backend = FixtureBackend(args.fixture)
     if args.command in ('prepare','demo'):
         ai = json.loads(Path(args.ai_response).read_text(encoding='utf-8')) if args.ai_response else None
-        result = prepare(backend,run,args.scope,ai)
+        classifier = ModelClassifier(json.loads(Path(args.model_config).read_text(encoding='utf-8'))) if args.model_config else None
+        result = prepare(backend,run,args.scope,ai,classifier)
         if args.command == 'demo':
             execution = execute(backend,run,result['approvalDigest'])
             analysis = json.loads((run/'analysis.json').read_text(encoding='utf-8'))
-            report = evaluate(json.loads(Path(args.fixture).read_text(encoding='utf-8')),analysis)
+            classification = json.loads((run/'classification.json').read_text(encoding='utf-8'))
+            report = evaluate(json.loads(Path(args.fixture).read_text(encoding='utf-8')),analysis,classification['mode'])
+            report['classification'] = classification
             report['execution'] = execution
             save(run/'evaluation.json',report)
             result = report
     elif args.command == 'execute': result = execute(backend,run,args.approve)
     else:
-        result = evaluate(backend.data,json.loads((run/'analysis.json').read_text(encoding='utf-8')))
+        classification = json.loads((run/'classification.json').read_text(encoding='utf-8')) if (run/'classification.json').exists() else {'mode':'unknown'}
+        result = evaluate(backend.data,json.loads((run/'analysis.json').read_text(encoding='utf-8')),classification['mode'])
         save(run/'evaluation.json',result)
     print(json.dumps(result,ensure_ascii=False,indent=2))
 

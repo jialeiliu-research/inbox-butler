@@ -34,7 +34,7 @@ Important messages are protected by default. Explicit all-inbox scope can mark e
 
     python -m unittest discover -s tests -v
 
-Eleven regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, and the MCP contract.
+Seventeen regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, MCP contracts, and source-validated model requests.
 
 ## Implementation status
 
@@ -43,7 +43,7 @@ Eleven regression tests cover OAuth, approval digests, snapshot drift, protected
 | Complete fixture workflow | Verified |
 | OAuth callback helper | Delegates login and credential management to Codex |
 | HTTP MCP gateway adapter | Mock contract tested; live Gmail connection unverified |
-| Model classification | Validated JSON import; rules by default, no automatic model invocation |
+| Model classification | Optional OpenAI-compatible API calls and validated JSON import; rules by default; live model results unverified |
 | Automatic unsubscribe | Not implemented |
 
 Authentication and mail operations share a CLI, not automatically shared credentials. Results shown above come from eight synthetic messages, not a real-mail benchmark or evidence of LLM gains.
@@ -103,6 +103,23 @@ See gmail_agent/backend.py for the implementation. The adapter has a mock contra
 
 ## Model output and evaluation
 
+To invoke a model, create a private model-config.json with an explicit endpoint:
+
+    {
+      "url": "https://your-model.example/v1/chat/completions",
+      "model": "your-model-name",
+      "apiKeyEnv": "MAIL_MODEL_API_KEY",
+      "batchSize": 10
+    }
+
+Set the named API-key environment variable using your local secret-management process, then run:
+
+    python mail_agent.py demo --model-config model-config.json --run .runs/model-demo
+
+This sends synthetic source text to the configured model provider. For real mailbox preparation, explicitly select --model-config together with --mcp-config; source mail text will be sent to that provider. Model calls are optional, use HTTPS without redirects, and are bounded by batch size and source length. No silent truncation or fallback is performed. Invalid or incomplete responses abort preparation. The provider must support Chat Completions JSON output.
+
+classification.json records classification mode, model, request count, elapsed time, and any reported token usage. It does not infer monetary cost. Model categories cannot remove protections already established by the rule baseline or IMPORTANT/STARRED labels. The model request path has been tested with a fake provider, not a live LLM; no model accuracy improvement is claimed.
+
 prepare and demo accept --ai-response PATH to import a model-produced JSON response:
 
     {
@@ -117,7 +134,7 @@ To regenerate metrics for an existing synthetic run:
 
     python mail_agent.py evaluate --fixture examples/mailbox.json --run .runs/demo
 
-The current eight-message rule-baseline demo achieved 8/8 expected categories, 8/8 exact-source evidence excerpts, zero protected-message low-value errors, and verified two mark-read operations. Eleven tests passed, covering OAuth callbacks, approval tampering, snapshot drift, protected messages, mixed threads, explicit inbox scope, fabricated model evidence, and the mock MCP contract. These small synthetic results do not establish real-mail accuracy or LLM performance gains.
+The current eight-message rule-baseline demo achieved 8/8 expected categories, 8/8 exact-source evidence excerpts, zero protected-message low-value errors, and verified two mark-read operations. These small synthetic results do not establish real-mail accuracy or LLM performance gains. Model runs are identified separately in evaluation.json; protected-mail errors are checked against fixture expectations.
 
 ## Project layout
 
@@ -125,6 +142,7 @@ The current eight-message rule-baseline demo achieved 8/8 expected categories, 8
     mail_agent.py           Unified CLI
     gmail_agent/core.py     Classification, evidence, briefing, and planning
     gmail_agent/backend.py Fixture and HTTP MCP backends
+    gmail_agent/model.py   Optional source-validated model client
     gmail_agent/pipeline.py Reviewed execution and evaluation
     examples/mailbox.json  Synthetic messages and expected categories
     tests/                 Authentication and workflow regression tests

@@ -4,6 +4,7 @@ __pycache__/
 *snapshot*.json
 mcp-config.json
 ai-response.json
+model-config.json
 .env
 oauth-client.json
 *credentials*.json

@@ -55,7 +55,7 @@ def analyze(messages,now=None,overrides=None):
         if category not in CATEGORIES: raise ValueError('Unknown category')
         try: age=(now-datetime.fromisoformat(m['date'].replace('Z','+00:00'))).total_seconds()/86400
         except (ValueError,TypeError): age=None
-        protected=category in PROTECTED or bool(set(m['labelIds'])&{'IMPORTANT','STARRED'})
+        protected=category in PROTECTED or classify(m) in PROTECTED or bool(set(m['labelIds'])&{'IMPORTANT','STARRED'})
         low_value=not protected and (category=='营销订阅' or (category=='职位推荐' and age is not None and age>30) or (category=='社交通知' and age is not None and age>7))
         evidence=overrides.get(m['id'],{}).get('evidence',extract_evidence(m))
         result.append({'message':m,'category':category,'protected':protected,'lowValue':low_value,'evidence':evidence,'unsubscribeLinks':subscriptions(m)})
