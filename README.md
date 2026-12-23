@@ -8,6 +8,8 @@ Your Gmail inbox organizer: classification, source-grounded briefings, and revie
 
 **Foundation version:** a runnable offline workflow, optional model client, and MCP inspection. Live Gmail integration and model-quality improvements are follow-up work.
 
+[Read the bilingual engineering case study](docs/case-study.md) — the original problem, my contribution, design decisions, and evidence.
+
 ![Workflow: snapshot, analysis and source evidence, approval, exact-message execution, and fresh verification](docs/images/workflow.svg)
 
 **Gmail only.** Gmail is the only email provider in scope for this release; other providers are not supported. The offline demo is verified; live Gmail integration still requires gateway setup and has not been verified.
