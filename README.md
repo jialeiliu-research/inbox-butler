@@ -6,6 +6,8 @@
 
 Your Gmail inbox organizer: classification, source-grounded briefings, and reviewed execution in one Python CLI.
 
+**Foundation version:** a runnable offline workflow, optional model client, and MCP inspection. Live Gmail integration and model-quality improvements are follow-up work.
+
 ![Workflow: snapshot, analysis and source evidence, approval, exact-message execution, and fresh verification](docs/images/workflow.svg)
 
 **Gmail only.** Gmail is the only email provider in scope for this release; other providers are not supported. The offline demo is verified; live Gmail integration still requires gateway setup and has not been verified.
@@ -34,7 +36,7 @@ Important messages are protected by default. Explicit all-inbox scope can mark e
 
     python -m unittest discover -s tests -v
 
-Twenty-two regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, MCP contracts, source-validated model requests, complete evaluation coverage, and Windows CLI output.
+Twenty-nine regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, MCP inspection and transport, source-validated model requests, complete evaluation coverage, and Windows CLI output.
 
 For a broader synthetic challenge set:
 
@@ -85,6 +87,12 @@ The original auth_helper.py commands remain available. The helper starts the loo
 Configure the MCP server in Codex first. Google OAuth clients must register the exact callback URI when required. The user completes account login and provider consent. A browser callback receipt alone is not proof of a successful login: check the terminal result and a read-only MCP call. API-key services are outside this OAuth login flow.
 
 ## HTTP MCP gateway
+
+Inspect a configured server before reading mail:
+
+    python mail_agent.py inspect-mcp --mcp-config mcp-config.json
+
+This performs initialization and paginated tools/list only. It reports tool schemas and missing gateway names; it does not call mail tools or prove mailbox compatibility. Credentials must still be provided through the configured environment variable. HTTP redirects are rejected, responses are bounded, and request IDs are checked.
 
 Create a private mcp-config.json:
 

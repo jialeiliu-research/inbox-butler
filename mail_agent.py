@@ -14,6 +14,8 @@ def main():
     sub = parser.add_subparsers(dest='command',required=True)
     auth = sub.add_parser('auth')
     auth.add_argument('arguments',nargs=argparse.REMAINDER)
+    inspect = sub.add_parser('inspect-mcp',help='Read MCP tool definitions without reading mail')
+    inspect.add_argument('--mcp-config',required=True)
     for name in ('prepare','execute','demo','evaluate'):
         p = sub.add_parser(name)
         p.add_argument('--fixture',default='examples/mailbox.json')
@@ -26,6 +28,10 @@ def main():
             source.add_argument('--model-config',help='OpenAI-compatible endpoint configuration JSON')
         if name == 'execute': p.add_argument('--approve',required=True)
     args = parser.parse_args()
+    if args.command == 'inspect-mcp':
+        backend = MCPBackend(json.loads(Path(args.mcp_config).read_text(encoding='utf-8')),inspect_only=True)
+        print(json.dumps(backend.inspect(),ensure_ascii=False,indent=2))
+        return
     if args.command == 'auth':
         sys.argv = ['auth_helper.py'] + args.arguments
         return auth_helper.main()
