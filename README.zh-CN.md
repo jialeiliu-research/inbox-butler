@@ -1,12 +1,14 @@
-# Personal MCP Mail Agent
+# InboxButler
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Tests](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Tests](https://github.com/jialeiliu-research/inbox-butler/actions/workflows/tests.yml/badge.svg)](https://github.com/jialeiliu-research/inbox-butler/actions/workflows/tests.yml)
 
-将 MCP 认证、邮件分类、原文简报和确认执行整合到一个 Python CLI。
+你的 Gmail 邮箱管家：在一个 Python CLI 中完成邮件分类、原文简报与确认执行。
 
 ![流程：读取快照、分类与原文证据、确认计划、精确执行、重新核验](docs/images/workflow.svg)
+
+**目前仅支持 Gmail。** 本版本仅面向 Gmail，不支持其他邮箱服务。离线演示已验证；真实 Gmail 仍需配置网关，尚未完成联调。
 
 ## 一分钟运行
 

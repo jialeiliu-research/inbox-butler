@@ -1,12 +1,14 @@
-# Personal MCP Mail Agent
+# InboxButler
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Tests](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Tests](https://github.com/jialeiliu-research/inbox-butler/actions/workflows/tests.yml/badge.svg)](https://github.com/jialeiliu-research/inbox-butler/actions/workflows/tests.yml)
 
-MCP authentication, mail classification, source-grounded briefings, and reviewed execution in one Python CLI.
+Your Gmail inbox organizer: classification, source-grounded briefings, and reviewed execution in one Python CLI.
 
 ![Workflow: snapshot, analysis and source evidence, approval, exact-message execution, and fresh verification](docs/images/workflow.svg)
+
+**Gmail only.** Gmail is the only email provider in scope for this release; other providers are not supported. The offline demo is verified; live Gmail integration still requires gateway setup and has not been verified.
 
 ## Run in a minute
 
