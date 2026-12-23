@@ -2,40 +2,52 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Tests](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml)
 
-一个将 MCP 认证、邮件分类、原文简报、确认执行和离线评估整合到同一 Python 命令行入口的个人工程工具。
+将 MCP 认证、邮件分类、原文简报和确认执行整合到一个 Python CLI。
 
-项目已经实现完整的模拟邮件流程和明确的 HTTP MCP 网关适配接口。真实 Gmail 尚未联调。默认分类使用规则基线，暂未实现自动调用大模型及自动提交退订。
+![流程：读取快照、分类与原文证据、确认计划、精确执行、重新核验](docs/images/workflow.svg)
 
-## 快速开始
+## 一分钟运行
 
-需要 Python 3.10+。离线流程仅使用标准库，无须安装额外依赖。请在项目目录执行命令；认证功能另外需要 Codex CLI。
+Python 3.10+，离线演示仅使用标准库。在项目目录运行：
 
     python mail_agent.py demo
+
+打开 .runs/demo/brief.md 查看简报，plan.json 查看计划，execution.json 查看核验结果。演示仅操作独立的模拟邮箱，并自动确认模拟计划。
+
+## 从邮件到可核验的操作
+
+| 阶段 | 产物 |
+| --- | --- |
+| 分析 | 九类邮件分类、原文摘录和重要邮件简报 |
+| 审阅 | 绑定账号、消息 ID、范围和快照的确认摘要 |
+| 执行 | 添加分类标签、标记已读，并重新读取核验 |
+
+默认保护重要邮件；显式 all-inbox 范围可将符合条件的收件箱邮件标为已读。邮件变化时要求重新审阅，不扩展到同线程其他邮件，不归档或删除。退订入口仅列出供审阅。
+
+## 可复现的模拟结果
+
+![模拟结果：八封分类符合预期、八段原文证据、两次标记已读核验、零次重要邮件低价值误判](docs/images/synthetic-results.svg)
+
     python -m unittest discover -s tests -v
 
-演示将八封模拟邮件复制到 .runs/demo，生成简报和计划，自动确认这份模拟计划，然后执行并核验结果。整个过程不会连接 Gmail。
+11 项回归测试覆盖 OAuth、确认摘要、快照变化、重要邮件保护、混合线程和 MCP 接口。
 
-| .runs/demo 中的文件 | 用途 |
+## 当前实现范围
+
+| 能力 | 状态 |
 | --- | --- |
-| brief.md | 重要邮件原文摘录、退订入口及确认摘要 |
-| plan.json | 精确邮件 ID、分类标签和标记已读决策 |
-| snapshot.json / analysis.json | 输入快照及分类依据 |
-| execution.json | 已完成操作及重新读取后的核验结果 |
-| evaluation.json | 模拟分类与证据评估指标 |
-| mailbox.json | 操作后的独立模拟邮箱 |
+| 模拟邮箱完整流程 | 已验证 |
+| OAuth 回调辅助工具 | 委托 Codex 管理登录和凭证 |
+| HTTP MCP 网关接口 | 已通过模拟契约测试；真实 Gmail 尚未联调 |
+| 模型分类 | 支持导入并校验 JSON；默认规则基线，无自动模型调用 |
+| 自动退订 | 未实现 |
 
-## 已实现的能力
+认证和邮件处理共享 CLI，但不会自动共享凭证。图中成绩来自八封合成样本，不代表真实邮箱准确率或 LLM 收益。
 
-- 将邮件归为研究与协作、招聘与工作、账单与订单、账号安全、技术资讯、职位推荐、社交通知、营销订阅或其他。
-- 根据发件人与邮件意图区分歧义，例如职位名称中的 Payment 不直接视为账单。
-- 从原邮件提取简报依据；历史通知不用于推断当前任务是否完成。
-- 按精确邮件 ID 添加分类标签并标记已读。
-- 将确认摘要绑定到账号、后端、范围、操作和快照，执行前拒绝已变化的邮箱或被修改的计划。
-- 记录部分完成情况，并重新读取邮箱核验标签。
-
-邮件正文作为数据处理，不能批准计划或引入执行指令。工具不归档、不删除，也不会将操作扩展到同一线程的其他邮件。退订链接仅供查看，未自动提交。
+<details>
+<summary><strong>展开：认证、执行命令、MCP 接口与模型输出格式</strong></summary>
 
 ## 审阅与执行
 
@@ -115,10 +127,8 @@ prepare 和 demo 支持通过 --ai-response PATH 导入模型生成的 JSON：
     examples/mailbox.json  模拟邮件及预期分类
     tests/                 认证与邮件流程回归测试
 
-## 数据与发布
+</details>
 
-发布内容仅包含源码、文档、模拟样本和有意义的测试。真实邮件、运行结果、OAuth 客户端、凭证、令牌及账号专属退订链接不应进入仓库或发布压缩包。.runs 和常见凭证文件已加入忽略规则；发布前仍应检查额外私有文件。
+## 许可证与数据
 
-## 许可证
-
-本项目采用 [MIT License](LICENSE)，允许使用、修改和分发，须保留版权及许可声明。Copyright (c) 2026 Jialei Liu。
+[MIT License](LICENSE) · Copyright (c) 2026 Jialei Liu。仅发布源码、文档、模拟样本和测试；真实邮件、凭证和运行记录不进入仓库。

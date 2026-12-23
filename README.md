@@ -2,40 +2,52 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Tests](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/jialeiliu-research/personal-mcp-mail-agent/actions/workflows/tests.yml)
 
-A personal engineering tool that brings MCP authentication, mail classification, source-grounded briefings, reviewed execution, and offline evaluation into one Python CLI.
+MCP authentication, mail classification, source-grounded briefings, and reviewed execution in one Python CLI.
 
-The project demonstrates a complete synthetic mail workflow and an explicit HTTP MCP gateway adapter. Live Gmail integration has not been verified. Classification uses a rule baseline by default; automatic LLM invocation and automatic unsubscribe submission are not implemented.
+![Workflow: snapshot, analysis and source evidence, approval, exact-message execution, and fresh verification](docs/images/workflow.svg)
 
-## Quick start
+## Run in a minute
 
-Requires Python 3.10+. The offline workflow uses only the standard library. Run commands from the project directory. Codex CLI is required only for the authentication commands.
+Python 3.10+. The offline demo uses only the standard library. From the project directory:
 
     python mail_agent.py demo
+
+Open .runs/demo/brief.md for the briefing, plan.json for the plan, and execution.json for verification. The demo modifies an isolated synthetic mailbox and automatically approves only that synthetic plan.
+
+## From mail to verifiable actions
+
+| Stage | Output |
+| --- | --- |
+| Analyze | Nine categories, original excerpts, and an important-mail briefing |
+| Review | Approval digest bound to account, message IDs, scope, and snapshot |
+| Execute | Category labels and mark-read operations, verified with a fresh read |
+
+Important messages are protected by default. Explicit all-inbox scope can mark eligible inbox messages read. Mailbox changes require a new review; actions never expand to other thread messages, archive, or delete. Subscription links are listed for review only.
+
+## Reproducible synthetic results
+
+![Synthetic results: eight expected classifications, eight source excerpts, two verified mark-read actions, and zero protected-mail low-value errors](docs/images/synthetic-results.svg)
+
     python -m unittest discover -s tests -v
 
-The demo copies eight synthetic messages into .runs/demo, generates a briefing and plan, automatically approves that synthetic plan, applies changes, and verifies the resulting mailbox. It does not connect to Gmail.
+Eleven regression tests cover OAuth, approval digests, snapshot drift, protected messages, mixed threads, and the MCP contract.
 
-| Output in .runs/demo | Purpose |
+## Implementation status
+
+| Capability | Status |
 | --- | --- |
-| brief.md | Important-message quotes, subscription links, and approval digest |
-| plan.json | Exact message IDs, category labels, and mark-read decisions |
-| snapshot.json / analysis.json | Input snapshot and classification evidence |
-| execution.json | Completed operations and fresh verification results |
-| evaluation.json | Synthetic classification and evidence metrics |
-| mailbox.json | Isolated simulated mailbox after execution |
+| Complete fixture workflow | Verified |
+| OAuth callback helper | Delegates login and credential management to Codex |
+| HTTP MCP gateway adapter | Mock contract tested; live Gmail connection unverified |
+| Model classification | Validated JSON import; rules by default, no automatic model invocation |
+| Automatic unsubscribe | Not implemented |
 
-## What it does
+Authentication and mail operations share a CLI, not automatically shared credentials. Results shown above come from eight synthetic messages, not a real-mail benchmark or evidence of LLM gains.
 
-- Classifies messages into research and collaboration, recruiting and work, billing and orders, account security, technical news, job recommendations, social notifications, marketing subscriptions, or other.
-- Prioritizes sender and intent over ambiguous subject keywords, such as a job title containing “Payment.”
-- Builds briefings from original message excerpts. Historical notifications do not establish current task status.
-- Adds category labels and marks reviewed messages read using exact message IDs.
-- Binds approval to the account, backend, scope, actions, and snapshot; rejects a changed mailbox or modified plan before mutation.
-- Records partial completion and verifies resulting labels with a fresh snapshot.
-
-Mail content is treated as data. It cannot approve a plan or introduce executable actions. The tool does not archive, delete, or expand an operation to other messages in the same thread. Subscription links are listed for review only.
+<details>
+<summary><strong>Expand: authentication, execution commands, MCP contract, and model schema</strong></summary>
 
 ## Review and execute
 
@@ -115,10 +127,8 @@ The current eight-message rule-baseline demo achieved 8/8 expected categories, 8
     examples/mailbox.json  Synthetic messages and expected categories
     tests/                 Authentication and workflow regression tests
 
-## Data handling and publication
+</details>
 
-Publish source, documentation, synthetic examples, and meaningful tests only. Keep real mail, run outputs, OAuth clients, credentials, tokens, and account-specific unsubscribe links out of the repository and release archive. .runs and common credential files are ignored; review any additional private files before publication.
+## License and data
 
-## License
-
-Released under the [MIT License](LICENSE). Copyright (c) 2026 Jialei Liu.
+[MIT License](LICENSE) · Copyright (c) 2026 Jialei Liu. Publish source, docs, synthetic fixtures, and tests; keep real mail, credentials, and runtime records out of the repository.
