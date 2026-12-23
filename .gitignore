@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.runs/
+*snapshot*.json
+mcp-config.json
+ai-response.json
+.env
+oauth-client.json
+*credentials*.json
+*token*.json
